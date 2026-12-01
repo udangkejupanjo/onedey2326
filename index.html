@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Album Kenangan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0B2A5B; --blue:#1F4FD8; --sky:#E4EDFF; --sun:#FFC93C; --sun-soft:#FFF4CC; --ink:#10223F; --paper:#F7FAFF;
+    --serif:"Fraunces", Georgia, serif; --sans:"DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--paper);line-height:1.6}
+  img{max-width:100%;display:block}
+
+  /* HERO */
+  .hero{position:relative;overflow:hidden;background:var(--navy);color:#fff;padding:72px 24px 96px}
+  .hero::after{content:"";position:absolute;right:-90px;top:-90px;width:340px;height:340px;border-radius:50%;background:var(--sun)}
+  .hero::before{content:"";position:absolute;right:120px;bottom:-60px;width:140px;height:140px;border-radius:50%;background:var(--blue)}
+  .hero-in{position:relative;z-index:1;max-width:1100px;margin:0 auto}
+  .hero h1{font-family:var(--serif);font-weight:800;font-size:clamp(2.4rem,7vw,4.8rem);line-height:1.05;margin:0 0 16px;max-width:12ch}
+  .hero p{max-width:46ch;margin:0;font-size:1.1rem;color:#C9D8F7}
+  .count{display:inline-block;margin-top:28px;padding:8px 16px;border-radius:999px;background:var(--sun);color:var(--navy);font-weight:700}
+
+  /* FILTER */
+  .bar{position:sticky;top:0;z-index:5;background:rgba(247,250,255,.94);backdrop-filter:blur(8px);border-bottom:2px solid var(--sky)}
+  .bar-in{max-width:1100px;margin:0 auto;padding:14px 24px;display:flex;gap:8px;flex-wrap:wrap}
+  .chip{font:inherit;font-weight:500;padding:7px 16px;border-radius:999px;border:2px solid var(--blue);background:#fff;color:var(--blue);cursor:pointer}
+  .chip:hover{background:var(--sky)}
+  .chip[aria-pressed="true"]{background:var(--blue);color:#fff}
+  .chip:focus-visible,.card:focus-visible,.nav button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+
+  /* GALERI */
+  main{max-width:1100px;margin:0 auto;padding:32px 24px 72px}
+  .grid{columns:3 280px;column-gap:20px}
+  .card{break-inside:avoid;margin:0 0 20px;background:#fff;border:2px solid var(--sky);border-radius:6px 22px 6px 22px;overflow:hidden;cursor:pointer;display:block;width:100%;padding:0;text-align:left;font:inherit;color:inherit}
+  .card:hover{border-color:var(--sun)}
+  .card img{width:100%;height:auto;background:var(--sun-soft)}
+  .card-body{padding:14px 16px 16px}
+  .card-date{font-size:.85rem;font-weight:700;color:var(--blue)}
+  .card h2{font-family:var(--serif);font-size:1.25rem;margin:2px 0 4px;color:var(--navy)}
+  .card p{margin:0;font-size:.95rem;color:#3B4B68;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .empty{padding:48px 0;text-align:center;color:#3B4B68}
+
+  /* LIGHTBOX */
+  dialog{border:0;padding:0;border-radius:6px 28px 6px 28px;max-width:min(920px,94vw);width:100%;background:#fff;overflow:hidden}
+  dialog::backdrop{background:rgba(11,42,91,.82)}
+  .view{display:grid;grid-template-columns:1.3fr 1fr}
+  .view img{width:100%;height:100%;max-height:80vh;object-fit:cover;background:var(--sun-soft)}
+  .view-text{padding:28px;display:flex;flex-direction:column;gap:6px;max-height:80vh;overflow:auto}
+  .view-text h3{font-family:var(--serif);font-size:1.7rem;line-height:1.15;margin:0;color:var(--navy)}
+  .view-text .tag{align-self:flex-start;background:var(--sun);color:var(--navy);font-weight:700;font-size:.85rem;padding:3px 12px;border-radius:999px}
+  .view-text .date{font-weight:700;color:var(--blue)}
+  .nav{display:flex;gap:8px;margin-top:auto;padding-top:16px}
+  .nav button{font:inherit;font-weight:700;padding:8px 16px;border-radius:999px;border:2px solid var(--blue);background:#fff;color:var(--blue);cursor:pointer}
+  .nav button.close{margin-left:auto;background:var(--blue);color:#fff}
+  @media (max-width:700px){.view{grid-template-columns:1fr}.view img{max-height:42vh}}
+
+  footer{background:var(--navy);color:#C9D8F7;text-align:center;padding:28px 24px;font-size:.95rem}
+  footer b{color:var(--sun)}
+  @media (prefers-reduced-motion:no-preference){.hero h1{animation:rise .7s ease both}}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <h1>Album kenangan kita</h1>
+    <p>Tempat menyimpan foto dan cerita dari hari-hari yang ingin diingat.</p>
+    <span class="count" id="count"></span>
+  </div>
+</header>
+
+<nav class="bar" aria-label="Filter album"><div class="bar-in" id="filters"></div></nav>
+
+<main>
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="empty" hidden>Belum ada foto di album ini.</p>
+</main>
+
+<footer>Dibuat dengan <b>GitHub Pages</b>. Setiap foto adalah satu cerita.</footer>
+
+<dialog id="dlg" aria-label="Detail kenangan">
+  <div class="view">
+    <img id="v-img" alt="">
+    <div class="view-text">
+      <span class="tag" id="v-album"></span>
+      <span class="date" id="v-date"></span>
+      <h3 id="v-title"></h3>
+      <p id="v-story"></p>
+      <div class="nav">
+        <button id="prev" aria-label="Foto sebelumnya">Sebelumnya</button>
+        <button id="next" aria-label="Foto berikutnya">Berikutnya</button>
+        <button id="close" class="close">Tutup</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+/* ===========================================================
+   EDIT BAGIAN INI SAJA untuk menambah kenangan.
+   1. Taruh file foto di folder "foto/" pada repository.
+   2. Tambahkan satu baris baru di daftar di bawah.
+   =========================================================== */
+const MEMORIES = [
+  { file:"foto/liburan-1.jpg",  title:"Matahari terbit di pantai", date:"2024-07-14", album:"Liburan",  story:"Bangun jam empat pagi demi melihat langit berubah dari biru tua menjadi kuning. Capek, tapi layak." },
+  { file:"foto/keluarga-1.jpg", title:"Makan malam bersama",       date:"2024-12-25", album:"Keluarga", story:"Semua orang berkumpul di satu meja. Ramai, berisik, dan hangat." },
+  { file:"foto/teman-1.jpg",    title:"Reuni kecil",               date:"2025-03-02", album:"Teman",    story:"Sudah lama tidak bertemu, tapi obrolan langsung nyambung seperti kemarin." },
+  { file:"foto/liburan-2.jpg",  title:"Jalan sore di kota tua",    date:"2025-06-20", album:"Liburan",  story:"Tersesat sebentar, lalu menemukan kedai kopi kecil yang jadi favorit." },
+  { file:"foto/keluarga-2.jpg", title:"Hari ulang tahun ibu",      date:"2025-09-09", album:"Keluarga", story:"Kue sederhana, lilin yang hampir habis, dan senyum yang paling lebar." },
+  { file:"foto/teman-2.jpg",    title:"Mendaki bareng",            date:"2026-02-15", album:"Teman",    story:"Puncaknya berkabut, tapi perjalanan naiknya yang paling berkesan." }
+];
+
+/* ---------- kode di bawah tidak perlu diubah ---------- */
+const $ = s => document.querySelector(s);
+const PLACEHOLDER = "data:image/svg+xml;utf8," + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="450"><rect width="600" height="450" fill="#FFF4CC"/><circle cx="300" cy="200" r="60" fill="#FFC93C"/><path d="M0 450V360Q150 300 300 360T600 330V450Z" fill="#1F4FD8"/></svg>');
+
+const fmt = d => new Date(d + "T00:00:00").toLocaleDateString("id-ID", { day:"numeric", month:"long", year:"numeric" });
+const sorted = [...MEMORIES].sort((a, b) => b.date.localeCompare(a.date));
+let active = "Semua", shown = [], idx = 0;
+
+function esc(t){ const e = document.createElement("div"); e.textContent = t; return e.innerHTML; }
+
+function renderFilters(){
+  const albums = ["Semua", ...new Set(sorted.map(m => m.album))];
+  $("#filters").innerHTML = albums.map(a =>
+    `<button class="chip" aria-pressed="${a === active}" data-a="${esc(a)}">${esc(a)}</button>`).join("");
+}
+
+function renderGrid(){
+  shown = active === "Semua" ? sorted : sorted.filter(m => m.album === active);
+  $("#grid").innerHTML = shown.map((m, i) => `
+    <button class="card" data-i="${i}">
+      <img src="${esc(m.file)}" alt="${esc(m.title)}" loading="lazy" onerror="this.onerror=null;this.src=PLACEHOLDER">
+      <div class="card-body">
+        <div class="card-date">${fmt(m.date)}</div>
+        <h2>${esc(m.title)}</h2>
+        <p>${esc(m.story)}</p>
+      </div>
+    </button>`).join("");
+  $("#empty").hidden = shown.length > 0;
+  $("#count").textContent = `${sorted.length} kenangan tersimpan`;
+}
+
+function openAt(i){
+  idx = (i + shown.length) % shown.length;
+  const m = shown[idx];
+  const img = $("#v-img");
+  img.onerror = () => { img.onerror = null; img.src = PLACEHOLDER; };
+  img.src = m.file; img.alt = m.title;
+  $("#v-album").textContent = m.album;
+  $("#v-date").textContent = fmt(m.date);
+  $("#v-title").textContent = m.title;
+  $("#v-story").textContent = m.story;
+  if (!$("#dlg").open) $("#dlg").showModal();
+}
+
+$("#filters").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  active = b.dataset.a; renderFilters(); renderGrid();
+});
+$("#grid").addEventListener("click", e => {
+  const c = e.target.closest(".card"); if (c) openAt(+c.dataset.i);
+});
+$("#prev").onclick = () => openAt(idx - 1);
+$("#next").onclick = () => openAt(idx + 1);
+$("#close").onclick = () => $("#dlg").close();
+$("#dlg").addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+document.addEventListener("keydown", e => {
+  if (!$("#dlg").open) return;
+  if (e.key === "ArrowLeft") openAt(idx - 1);
+  if (e.key === "ArrowRight") openAt(idx + 1);
+});
+
+renderFilters(); renderGrid();
+</script>
+</body>
+</html>
